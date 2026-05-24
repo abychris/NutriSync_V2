@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriSync — Complete Your Profile</title>
+  <meta name="description" content="Set up your personalized health and fitness profile to activate clinical safety filters and metabolic calculations." />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
+  
+  <style>
+    /* Full screen absolute centering for Onboarding wizard */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1.5rem;
+    }
+    
+    .onboarding-container {
+      width: 100%;
+      max-width: 580px;
+      position: relative;
+      z-index: 10;
+      animation: modalFadeIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .wizard-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(25px) saturate(180%);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card), var(--shadow-glow);
+      padding: 2.25rem;
+      transition: all var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Step Indicators */
+    .wizard-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .wizard-steps::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--bg-elevated);
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+
+    .wizard-step-progress {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      z-index: 2;
+      transform: translateY(-50%);
+      transition: width var(--transition-smooth);
+      width: 0%;
+    }
+
+    .step-dot {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      z-index: 3;
+      transition: all var(--transition-smooth);
+      box-shadow: 0 0 0 4px var(--bg-base);
+    }
+
+    .step-dot.active {
+      border-color: var(--accent-primary);
+      background: var(--bg-elevated);
+      color: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-glow), 0 0 0 4px var(--bg-base);
+    }
+
+    .step-dot.completed {
+      border-color: var(--accent-secondary);
+      background: var(--accent-secondary);
+      color: var(--text-primary);
+      box-shadow: 0 0 12px var(--accent-glow-2), 0 0 0 4px var(--bg-base);
+    }
+
+    /* Stepper view sheets */
+    .wizard-view {
+      display: none;
+      animation: viewSlideIn 0.35s ease forwards;
+    }
+
+    .wizard-view.active {
+      display: block;
+    }
+
+    @keyframes viewSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wizard-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    .wizard-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+
+    /* Interactive cards for Activity Level Selection */
+    .activity-option-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.2rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all var(--transition-smooth);
+      text-align: left;
+    }
+
+    .activity-option-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 229, 200, 0.05);
+    }
+
+    .activity-option-card.selected {
+      background: var(--accent-glow);
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .activity-radio {
+      display: none;
+    }
+
+    .activity-badge-emoji {
+      font-size: 1.6rem;
+    }
+
+    .activity-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .activity-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .activity-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    /* Segmented pill controllers for Gender */
+    .segmented-control {
+      display: flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 0.25rem;
+      gap: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .segmented-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.65rem 0;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-smooth);
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn.selected {
+      background: var(--accent-glow);
+      border: 1px solid var(--border-card);
+      color: var(--accent-primary);
+      box-shadow: 0 0 10px rgba(0, 229, 200, 0.08);
+    }
+
+    .segmented-radio {
+      display: none;
+    }
+
+    /* Stepper action footer */
+    .wizard-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn-prev {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .btn-prev:hover {
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-next {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      color: var(--bg-base);
+      font-weight: 800;
+      flex: 2;
+    }
+
+    .btn-next:hover {
+      box-shadow: var(--shadow-btn);
+      transform: translateY(-1px);
+    }
+
+    .btn-prev, .btn-next {
+      font-family: var(--font-display);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all var(--transition-smooth);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-next.loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .btn-next-spinner {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(6, 13, 24, 0.25);
+      border-top-color: var(--bg-base);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .btn-next.loading .btn-next-spinner {
+      display: inline-block;
+    }
+
+    .btn-next.loading .btn-next-text {
+      display: none;
+    }
+
+    /* Active filters / conditions check cards */
+    .condition-check {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      padding: 1.1rem 1.35rem;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      text-align: left;
+    }
+
+    .condition-check:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(0, 229, 200, 0.05);
+    }
+
+    .condition-check.selected {
+      background: var(--accent-glow) !important;
+      border-color: var(--accent-primary) !important;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .condition-checkbox-input {
+      accent-color: var(--accent-primary);
+      width: 1.25rem;
+      height: 1.25rem;
+      flex-shrink: 0; /* Prevent the checkbox from shrinking/collapsing */
+      cursor: pointer;
+      margin-top: 0.15rem; /* Align perfectly with the first line of text */
+    }
+
+    .condition-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .condition-title-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .condition-desc-text {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true"></div>
+
+  <div class="onboarding-container">
+    <div class="wizard-card">
+      
+      <!-- Stepper dots -->
+      <div class="wizard-steps" role="navigation" aria-label="Setup steps">
+        <div class="wizard-step-progress" id="stepProgress"></div>
+        <div class="step-dot active" id="dot-1" aria-label="Step 1: Biometrics">1</div>
+        <div class="step-dot" id="dot-2" aria-label="Step 2: Activity Level">2</div>
+        <div class="step-dot" id="dot-3" aria-label="Step 3: Medical Profile">3</div>
+      </div>
+
+      <!-- ONBOARDING FORM -->
+      <form id="onboardingForm" novalidate>
+        
+        <!-- STEP 1: BIOMETRICS -->
+        <div class="wizard-view active" id="view-1">
+          <h2 class="wizard-title">Let's Get Knowing You ✦</h2>
+          <p class="wizard-subtitle">Enter your core physical measurements. These are used to calibrate precise BMR and TDEE calorie values.</p>
+          
+          <!-- Height -->
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="heightSlider">
+              Height
+              <span class="form-label-value" id="heightVal" style="color: var(--accent-primary); font-weight: 700;">170 cm</span>
+            </label>
+            <input
+              class="range-slider"
+              id="heightSlider"
+              type="range"
+              min="140" max="220" value="170" step="1"
+              aria-valuemin="140" aria-valuemax="220" aria-valuenow="170"
+              aria-label="Height in centimeters"
+            />
+          </div>
+
+          <!-- Weight -->
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label class="form-label" for="weightSlider">
+              Weight
+              <span class="form-label-value" id="weightVal" style="color: var(--accent-primary); font-weight: 700;">70.0 kg</span>
+            </label>
+            <input
+              class="range-slider"
+              id="weightSlider"
+              type="range"
+              min="30" max="180" value="70" step="0.5"
+              aria-valuemin="30" aria-valuemax="180" aria-valuenow="70"
+              aria-label="Weight in kilograms"
+            />
+          </div>
+
+          <!-- Age -->
+          <div class="form-group">
+            <label class="form-label" for="ageSlider">
+              Age
+              <span class="form-label-value" id="ageVal" style="color: var(--accent-primary); font-weight: 700;">21 yrs</span>
+            </label>
+            <input
+              class="range-slider"
+              id="ageSlider"
+              type="range"
+              min="10" max="90" value="21" step="1"
+              aria-valuemin="10" aria-valuemax="90" aria-valuenow="21"
+              aria-label="Age in years"
+            />
+          </div>
+        </div>
+
+        <!-- STEP 2: GENDER & ACTIVITY -->
+        <div class="wizard-view" id="view-2">
+          <h2 class="wizard-title">Lifestyle Calibration ⚡</h2>
+          <p class="wizard-subtitle">Select your biological gender and typical active habits to map daily energy expenditures.</p>
+          
+          <!-- Gender segmented buttons -->
+          <span class="form-label" style="display:block;margin-bottom:0.4rem;">Biological Gender</span>
+          <div class="segmented-control">
+            <button type="button" class="segmented-btn selected" id="genderMaleBtn" data-value="Male">♂ Male</button>
+            <button type="button" class="segmented-btn" id="genderFemaleBtn" data-value="Female">♀ Female</button>
+            <input type="radio" class="segmented-radio" name="gender" id="genderMaleRadio" value="Male" checked />
+            <input type="radio" class="segmented-radio" name="gender" id="genderFemaleRadio" value="Female" />
+          </div>
+
+          <!-- Activity level card selector -->
+          <span class="form-label" style="display:block;margin-bottom:0.5rem;">Daily Activity Intensity</span>
+          <div class="activity-cards-list">
+            
+            <div class="activity-option-card" id="act-sedentary" data-value="sedentary">
+              <span class="activity-badge-emoji">🛋️</span>
+              <div class="activity-details">
+                <span class="activity-name">Sedentary</span>
+                <span class="activity-desc">Little or no exercise, Desk-bound job habits</span>
+              </div>
+              <input type="radio" class="activity-radio" name="activity_level" value="sedentary" />
+            </div>
+
+            <div class="activity-option-card" id="act-light" data-value="lightly_active">
+              <span class="activity-badge-emoji">🚶</span>
+              <div class="activity-details">
+                <span class="activity-name">Lightly Active</span>
+                <span class="activity-desc">Light training or walking 1–3 days/week</span>
+              </div>
+              <input type="radio" class="activity-radio" name="activity_level" value="lightly_active" />
+            </div>
+
+            <div class="activity-option-card selected" id="act-moderate" data-value="moderately_active">
+              <span class="activity-badge-emoji">🏃</span>
+              <div class="activity-details">
+                <span class="activity-name">Moderately Active</span>
+                <span class="activity-desc">Steady workout routines or sports 3–5 days/week</span>
+              </div>
+              <input type="radio" class="activity-radio" name="activity_level" value="moderately_active" checked />
+            </div>
+
+            <div class="activity-option-card" id="act-very" data-value="very_active">
+              <span class="activity-badge-emoji">⚡</span>
+              <div class="activity-details">
+                <span class="activity-name">Very Active</span>
+                <span class="activity-desc">Intense physical exercise 6–7 days/week</span>
+              </div>
+              <input type="radio" class="activity-radio" name="activity_level" value="very_active" />
+            </div>
+
+          </div>
+        </div>
+
+        <!-- STEP 3: MEDICAL CONDITIONS -->
+        <div class="wizard-view" id="view-3">
+          <h2 class="wizard-title">Clinical Adaptations 🩺</h2>
+          <p class="wizard-subtitle">Select any applicable conditions. The system will customize search results and filter out restricted recipes instantly.</p>
+          
+          <div class="form-group" style="margin-top: 1rem;">
+            <span class="form-label-title" style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); display:block; margin-bottom:0.15rem;">Active Safety Filters</span>
+            <p class="form-label-desc" style="font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 1rem;">Checks will filter database recipe results to comply with safety norms.</p>
+            
+            <div class="conditions-grid" style="display:flex; flex-direction:column; gap:0.8rem;">
+              
+              <label class="condition-check" id="cond-card-diabetes">
+                <input type="checkbox" class="condition-checkbox-input" name="conditions" value="Diabetes" id="check-diabetes" />
+                <div class="condition-details">
+                  <span class="condition-title-text">Diabetes Safe</span>
+                  <span class="condition-desc-text">Excludes simple sugars, refined glazes, and high glycemic carbs.</span>
+                </div>
+              </label>
+
+              <label class="condition-check" id="cond-card-hypertension">
+                <input type="checkbox" class="condition-checkbox-input" name="conditions" value="Hypertension" id="check-hypertension" />
+                <div class="condition-details">
+                  <span class="condition-title-text">Low Sodium</span>
+                  <span class="condition-desc-text">Filters out meals with high table salt or high sodium levels.</span>
+                </div>
+              </label>
+
+              <label class="condition-check" id="cond-card-pcos">
+                <input type="checkbox" class="condition-checkbox-input" name="conditions" value="PCOS" id="check-pcos" />
+                <div class="condition-details">
+                  <span class="condition-title-text">PCOS Friendly</span>
+                  <span class="condition-desc-text">Highlights endocrine supportive anti-inflammatory fats and proteins.</span>
+                </div>
+              </label>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTION FOOTER -->
+        <div class="wizard-footer">
+          <button type="button" class="btn-prev" id="btnPrev" style="display: none;">← Back</button>
+          <button type="button" class="btn-next" id="btnNext">
+            <span class="btn-next-spinner" aria-hidden="true"></span>
+            <span class="btn-next-text" id="btnNextText">Next Step ✦</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // ─── Enforce Authentication Guard on Onboarding ───
+    const userSession = JSON.parse(localStorage.getItem('user'));
+    if (!userSession) {
+      // Not logged in -> send to homepage to sign in
+      window.location.replace('/');
+    }
+
+    // ─── DOM References ───
+    const heightSlider = document.getElementById('heightSlider');
+    const heightVal = document.getElementById('heightVal');
+    const weightSlider = document.getElementById('weightSlider');
+    const weightVal = document.getElementById('weightVal');
+    const ageSlider = document.getElementById('ageSlider');
+    const ageVal = document.getElementById('ageVal');
+
+    const genderMaleBtn = document.getElementById('genderMaleBtn');
+    const genderFemaleBtn = document.getElementById('genderFemaleBtn');
+    const genderMaleRadio = document.getElementById('genderMaleRadio');
+    const genderFemaleRadio = document.getElementById('genderFemaleRadio');
+
+    const activityCards = document.querySelectorAll('.activity-option-card');
+    
+    const view1 = document.getElementById('view-1');
+    const view2 = document.getElementById('view-2');
+    const view3 = document.getElementById('view-3');
+
+    const dot1 = document.getElementById('dot-1');
+    const dot2 = document.getElementById('dot-2');
+    const dot3 = document.getElementById('dot-3');
+    const stepProgress = document.getElementById('stepProgress');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnNextText = document.getElementById('btnNextText');
+
+    let currentStep = 1;
+
+    // ─── Slider UI Bindings ───
+    function bindSlider(slider, valueEl, unit, decimals = 0) {
+      function update() {
+        const min = parseFloat(slider.min);
+        const max = parseFloat(slider.max);
+        const val = parseFloat(slider.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        slider.style.setProperty('--slider-pct', `${pct}%`);
+        valueEl.textContent = `${val.toFixed(decimals)}${unit}`;
+      }
+      slider.addEventListener('input', update);
+      update();
+    }
+    bindSlider(heightSlider, heightVal, ' cm');
+    bindSlider(weightSlider, weightVal, ' kg', 1);
+    bindSlider(ageSlider, ageVal, ' yrs');
+
+    // ─── Segmented Gender Button Clicks ───
+    genderMaleBtn.addEventListener('click', () => {
+      genderMaleBtn.classList.add('selected');
+      genderFemaleBtn.classList.remove('selected');
+      genderMaleRadio.checked = true;
+    });
+    genderFemaleBtn.addEventListener('click', () => {
+      genderFemaleBtn.classList.add('selected');
+      genderMaleBtn.classList.remove('selected');
+      genderFemaleRadio.checked = true;
+    });
+
+    // ─── Activity Option Cards Selection ───
+    activityCards.forEach(card => {
+      card.addEventListener('click', () => {
+        activityCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        card.querySelector('.activity-radio').checked = true;
+      });
+    });
+
+    // ─── Medical Checklist Dynamic Highlights ───
+    const conditionChecks = document.querySelectorAll('.condition-checkbox-input');
+    conditionChecks.forEach(input => {
+      const card = input.closest('.condition-check');
+      
+      // Sync initial state if checked by default
+      if (input.checked) {
+        card.classList.add('selected');
+      }
+
+      input.addEventListener('change', () => {
+        if (input.checked) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+    });
+
+    // ─── Multi-step Navigation Controller ───
+    function updateStep() {
+      // 1. Manage view panels visible states
+      view1.classList.remove('active');
+      view2.classList.remove('active');
+      view3.classList.remove('active');
+
+      if (currentStep === 1) {
+        view1.classList.add('active');
+        btnPrev.style.display = 'none';
+        btnNextText.textContent = 'Next Step ✦';
+        
+        dot1.className = 'step-dot active';
+        dot2.className = 'step-dot';
+        dot3.className = 'step-dot';
+        stepProgress.style.width = '0%';
+      } else if (currentStep === 2) {
+        view2.classList.add('active');
+        btnPrev.style.display = 'block';
+        btnNextText.textContent = 'Next Step ✦';
+        
+        dot1.className = 'step-dot completed';
+        dot2.className = 'step-dot active';
+        dot3.className = 'step-dot';
+        stepProgress.style.width = '50%';
+      } else if (currentStep === 3) {
+        view3.classList.add('active');
+        btnPrev.style.display = 'block';
+        btnNextText.textContent = 'Complete Setup ✦';
+        
+        dot1.className = 'step-dot completed';
+        dot2.className = 'step-dot completed';
+        dot3.className = 'step-dot active';
+        stepProgress.style.width = '100%';
+      }
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (currentStep > 1) {
+        currentStep--;
+        updateStep();
+      }
+    });
+
+    btnNext.addEventListener('click', async () => {
+      if (currentStep < 3) {
+        currentStep++;
+        updateStep();
+      } else {
+        // Submit onboarding form
+        await saveOnboardingProfile();
+      }
+    });
+
+    // ─── saveOnboardingProfile POST ───
+    async function saveOnboardingProfile() {
+      if (btnNext.classList.contains('loading')) return;
+      btnNext.classList.add('loading');
+
+      const height_cm = parseFloat(heightSlider.value);
+      const weight_kg = parseFloat(weightSlider.value);
+      const age = parseInt(ageSlider.value, 10);
+      const gender = document.querySelector('input[name="gender"]:checked').value;
+      const activity_level = document.querySelector('input[name="activity_level"]:checked').value;
+      
+      const checkedBoxes = document.querySelectorAll('input[name="conditions"]:checked');
+      const conditions = Array.from(checkedBoxes).map(cb => cb.value);
+
+      const payload = {
+        user_id: userSession.user_id,
+        height_cm,
+        weight_kg,
+        age,
+        gender,
+        activity_level,
+        conditions
+      };
+
+      try {
+        const response = await fetch('/api/save_profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || 'Failed to save profile');
+        }
+
+        const data = await response.json();
+        
+        // ─── Update User session in localStorage to mark onboarding completed ───
+        userSession.onboarding_completed = true;
+        userSession.conditions = conditions;
+        localStorage.setItem('user', JSON.stringify(userSession));
+
+        // Create initial calculated health metrics context globally on load
+        const metricsContext = {
+          user_id: userSession.user_id,
+          weight_kg,
+          height_cm,
+          age,
+          gender,
+          activity_level,
+          bmi: data.profile.bmi,
+          bmr: data.profile.bmr,
+          tdee: data.profile.tdee
+        };
+        localStorage.setItem('calculated_metrics', JSON.stringify(metricsContext));
+
+        showToast('Profile completed successfully! Redirecting...', 'success');
+        
+        setTimeout(() => {
+          window.location.replace('/');
+        }, 1200);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+        btnNext.classList.remove('loading');
+      }
+    }
+
+    // ─── Standalone Toast ───
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.setAttribute('role', 'status');
+      toast.innerHTML = `
+        <span class="toast-icon" aria-hidden="true">${type === 'success' ? '✓' : '⚠'}</span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'toastOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 320);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

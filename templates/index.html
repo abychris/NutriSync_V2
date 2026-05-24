@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriSync — Health Dashboard</title>
+  <script>
+    (function() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user && user.onboarding_completed === false) {
+        window.location.replace('/onboarding');
+      }
+    })();
+  </script>
+  <meta name="description" content="Personalized Health & Fitness Dashboard. Calculate your BMI, BMR, and TDEE, and discover customized fitness programs." />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+
+    <!-- Navigation -->
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <a href="/" class="nav-logo" aria-label="NutriSync Home">
+        <span class="logo-icon" aria-hidden="true">🥗</span>
+        Nutri<span class="accent">Sync</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks" role="list">
+        <li><a href="/" class="active" aria-current="page">💪 Health Dashboard</a></li>
+        <li><a href="/kitchen">🍳 Smart Kitchen</a></li>
+        <li><a href="#" id="insightsBtn">📊 Insights</a></li>
+        <li><button id="themeToggleBtn" class="nav-theme-toggle" aria-label="Toggle dark/light theme" title="Toggle Theme">🌓</button></li>
+        <li class="nav-user-container" id="userContainer">
+          <button id="authBtn" class="nav-auth-btn">Sign In 👤</button>
+          <div class="nav-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <span class="dropdown-name" id="dropdownName">—</span>
+              <span class="dropdown-email" id="dropdownEmail">—</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-body">
+              <div class="dropdown-section">
+                <span class="section-title">Active Filters:</span>
+                <div class="dropdown-conditions" id="dropdownConditions">
+                  <!-- JS dynamically populates -->
+                </div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button class="btn-logout" id="logoutBtn">
+              <span>Log Out</span>
+              <span class="logout-icon">🚪</span>
+            </button>
+          </div>
+        </li>
+        <li><a href="#bmi" class="nav-cta">Calculate BMI →</a></li>
+      </ul>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- Hero -->
+    <section class="wellness-hero hero" aria-labelledby="wellness-heading">
+      <div class="hero-badge">⚕ Personalised Health Center</div>
+      <h1 class="hero-title" id="wellness-heading">
+        Your Complete<br />
+        <span class="gradient-text">Wellness Dashboard</span>
+      </h1>
+      <p class="hero-subtitle">
+        Explore curated gym programs, science-backed diet plans, and get your personalised health metrics in seconds.
+      </p>
+    </section>
+
+    <!-- Tabs -->
+    <div class="tabs-wrapper">
+
+      <div class="tab-nav" role="tablist" aria-label="Wellness sections">
+        <button class="tab-btn active" role="tab" aria-selected="true"  aria-controls="panel-gym"  id="tab-gym"  data-tab="gym">
+          <span class="tab-icon" aria-hidden="true">🏋️</span> Gym Plans
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-diet" id="tab-diet" data-tab="diet">
+          <span class="tab-icon" aria-hidden="true">🥦</span> Diet Plans
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-bmi"  id="tab-bmi"  data-tab="bmi">
+          <span class="tab-icon" aria-hidden="true">📐</span> BMI Calculator
+        </button>
+      </div>
+
+      <!-- ── GYM PLANS ─────────────────────────────── -->
+      <div class="tab-panel active" id="panel-gym" role="tabpanel" aria-labelledby="tab-gym">
+        <div class="section-header">
+          <h2 class="section-title">Gym <span>Programs</span></h2>
+          <span class="section-count">6 Plans Available</span>
+        </div>
+        <div class="plans-grid">
+
+          <article class="plan-card gym" aria-label="Full Body Power Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">⚡</span>
+              <span class="plan-difficulty difficulty-beginner">Beginner</span>
+            </div>
+            <h3 class="plan-title">Full Body Power</h3>
+            <p class="plan-desc">A 3-day full-body resistance program focusing on compound lifts and building a strong foundational strength base.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">8 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">3 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Strength</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_full_body')">
+              View Full Plan →
+            </button>
+          </article>
+
+          <article class="plan-card gym" aria-label="Hypertrophy Split Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">💪</span>
+              <span class="plan-difficulty difficulty-intermediate">Intermediate</span>
+            </div>
+            <h3 class="plan-title">Hypertrophy PPL Split</h3>
+            <p class="plan-desc">Push-Pull-Legs 6-day split with progressive overload principles. Maximise muscle gain and symmetry with volume-focused training.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">12 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">6 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Muscle</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_ppl')">
+              View Full Plan →
+            </button>
+          </article>
+
+          <article class="plan-card gym" aria-label="HIIT Fat Burn Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🔥</span>
+              <span class="plan-difficulty difficulty-intermediate">Intermediate</span>
+            </div>
+            <h3 class="plan-title">HIIT Fat Incinerator</h3>
+            <p class="plan-desc">High-intensity interval training combined with circuit resistance work. Designed to maximise caloric burn and metabolic rate.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">6 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">4 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Fat Loss</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_hiit')">
+              View Full Plan →
+            </button>
+          </article>
+
+          <article class="plan-card gym" aria-label="Powerlifting Program">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🏆</span>
+              <span class="plan-difficulty difficulty-advanced">Advanced</span>
+            </div>
+            <h3 class="plan-title">Elite Powerlifting</h3>
+            <p class="plan-desc">Competition-focused programming centred on the Squat, Bench Press, and Deadlift. Peaking cycles and max-effort work included.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">16 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">4 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Max Strength</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_powerlifting')">
+              View Full Plan →
+            </button>
+          </article>
+
+          <article class="plan-card gym" aria-label="Calisthenics Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🤸</span>
+              <span class="plan-difficulty difficulty-beginner">Beginner</span>
+            </div>
+            <h3 class="plan-title">Calisthenics Foundation</h3>
+            <p class="plan-desc">Master your bodyweight first. Progressions from basic push-ups to muscle-ups, handstands, and L-sits. No gym needed.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">10 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">4 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Mobility</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_calisthenics')">
+              View Full Plan →
+            </button>
+          </article>
+
+          <article class="plan-card gym" aria-label="Athlete Conditioning Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🎯</span>
+              <span class="plan-difficulty difficulty-advanced">Advanced</span>
+            </div>
+            <h3 class="plan-title">Athlete Conditioning</h3>
+            <p class="plan-desc">Sport-specific conditioning blending strength, agility, endurance, and explosive power. Designed for competitive athletes.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Duration</span>
+                <span class="plan-stat-value">12 Weeks</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Days/Week</span>
+                <span class="plan-stat-value">5 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Performance</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('gym_athlete')">
+              View Full Plan →
+            </button>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ── DIET PLANS ─────────────────────────────── -->
+      <div class="tab-panel" id="panel-diet" role="tabpanel" aria-labelledby="tab-diet">
+        <div class="section-header">
+          <h2 class="section-title">Diet <span>Plans</span></h2>
+          <span class="section-count">6 Plans Available</span>
+        </div>
+        <div class="plans-grid">
+
+          <article class="plan-card diet" aria-label="Clean Bulk Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🍗</span>
+              <span class="plan-difficulty difficulty-beginner">Moderate</span>
+            </div>
+            <h3 class="plan-title">Clean Bulk Protocol</h3>
+            <p class="plan-desc">Structured caloric surplus with high-protein, whole-food-focused meals to support muscle growth while minimising fat gain.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Calories</span>
+                <span class="plan-stat-value">+300–500</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Protein</span>
+                <span class="plan-stat-value">2g/kg</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Meals/Day</span>
+                <span class="plan-stat-value">5 Meals</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_bulk')">
+              View Meal Plan →
+            </button>
+          </article>
+
+          <article class="plan-card diet" aria-label="Keto Fat Loss Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🥑</span>
+              <span class="plan-difficulty difficulty-strict">Strict</span>
+            </div>
+            <h3 class="plan-title">Ketogenic Fat Burner</h3>
+            <p class="plan-desc">Very-low-carb, high-fat protocol to achieve nutritional ketosis. Effective for rapid fat loss and mental clarity improvement.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Carbs</span>
+                <span class="plan-stat-value">&lt;20g/day</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Fat</span>
+                <span class="plan-stat-value">70%</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Protein</span>
+                <span class="plan-stat-value">25%</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_keto')">
+              View Meal Plan →
+            </button>
+          </article>
+
+          <article class="plan-card diet" aria-label="Mediterranean Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🫒</span>
+              <span class="plan-difficulty difficulty-flexible">Flexible</span>
+            </div>
+            <h3 class="plan-title">Mediterranean Lifestyle</h3>
+            <p class="plan-desc">Heart-healthy, anti-inflammatory eating pattern rich in olive oil, fish, legumes, whole grains, and fresh vegetables.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Style</span>
+                <span class="plan-stat-value">Balanced</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Focus</span>
+                <span class="plan-stat-value">Longevity</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Meals/Day</span>
+                <span class="plan-stat-value">3 Meals</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_mediterranean')">
+              View Meal Plan →
+            </button>
+          </article>
+
+          <article class="plan-card diet" aria-label="Intermittent Fasting Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">⏱️</span>
+              <span class="plan-difficulty difficulty-structured">Structured</span>
+            </div>
+            <h3 class="plan-title">Intermittent Fasting 16:8</h3>
+            <p class="plan-desc">Time-restricted eating within an 8-hour window. Proven to improve insulin sensitivity and accelerate fat oxidation.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Fasting</span>
+                <span class="plan-stat-value">16 Hours</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Window</span>
+                <span class="plan-stat-value">8 Hours</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Meals</span>
+                <span class="plan-stat-value">2–3/day</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_if')">
+              View Meal Plan →
+            </button>
+          </article>
+
+          <article class="plan-card diet" aria-label="Plant Based Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🌱</span>
+              <span class="plan-difficulty difficulty-flexible">Flexible</span>
+            </div>
+            <h3 class="plan-title">Plant-Based Power</h3>
+            <p class="plan-desc">Whole-food plant-based diet optimised for athletes. High in phytonutrients, fibre, and antioxidants with complete protein sources.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">Type</span>
+                <span class="plan-stat-value">Vegan</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Protein</span>
+                <span class="plan-stat-value">1.8g/kg</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Meals/Day</span>
+                <span class="plan-stat-value">4 Meals</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_plant')">
+              View Meal Plan →
+            </button>
+          </article>
+
+          <article class="plan-card diet" aria-label="Carb Cycling Plan">
+            <div class="plan-header">
+              <span class="plan-icon" aria-hidden="true">🔄</span>
+              <span class="plan-difficulty difficulty-advanced">Advanced</span>
+            </div>
+            <h3 class="plan-title">Carb Cycling Protocol</h3>
+            <p class="plan-desc">Strategically alternating high and low carb days aligned with training volume. Optimises body composition and athletic performance.</p>
+            <div class="plan-stats">
+              <div class="plan-stat">
+                <span class="plan-stat-label">High Carb</span>
+                <span class="plan-stat-value">3 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Low Carb</span>
+                <span class="plan-stat-value">4 Days</span>
+              </div>
+              <div class="plan-stat">
+                <span class="plan-stat-label">Goal</span>
+                <span class="plan-stat-value">Recomp</span>
+              </div>
+            </div>
+            <button class="btn-plan" onclick="openPlanModal('diet_carb')">
+              View Meal Plan →
+            </button>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- ── BMI CALCULATOR ─────────────────────────── -->
+      <div class="tab-panel" id="panel-bmi" role="tabpanel" aria-labelledby="tab-bmi">
+        <div class="section-header">
+          <h2 class="section-title" id="bmi">Health <span>Metrics</span></h2>
+          <span class="section-count">BMI · BMR · TDEE</span>
+        </div>
+
+        <div class="bmi-layout">
+
+          <!-- Form Card -->
+          <div class="bmi-form-card">
+            <h3 class="bmi-form-title">📐 Your Measurements</h3>
+
+            <form id="healthForm" novalidate aria-label="Health metrics calculator">
+
+              <!-- Height -->
+              <div class="form-group">
+                <label class="form-label" for="heightSlider">
+                  Height
+                  <span class="form-label-value" id="heightVal" aria-live="polite">170 cm</span>
+                </label>
+                <input
+                  class="range-slider"
+                  id="heightSlider"
+                  type="range"
+                  min="140" max="220" value="170" step="1"
+                  aria-valuemin="140" aria-valuemax="220" aria-valuenow="170"
+                  aria-label="Height in centimeters"
+                />
+              </div>
+
+              <!-- Weight -->
+              <div class="form-group">
+                <label class="form-label" for="weightSlider">
+                  Weight
+                  <span class="form-label-value" id="weightVal" aria-live="polite">70 kg</span>
+                </label>
+                <input
+                  class="range-slider"
+                  id="weightSlider"
+                  type="range"
+                  min="30" max="180" value="70" step="0.5"
+                  aria-valuemin="30" aria-valuemax="180" aria-valuenow="70"
+                  aria-label="Weight in kilograms"
+                />
+              </div>
+
+              <!-- Age & Gender Row -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="ageSlider">
+                    Age
+                    <span class="form-label-value" id="ageVal" aria-live="polite">21 yrs</span>
+                  </label>
+                  <input
+                    class="range-slider"
+                    id="ageSlider"
+                    type="range"
+                    min="10" max="90" value="21" step="1"
+                    aria-valuemin="10" aria-valuemax="90" aria-valuenow="21"
+                    aria-label="Age in years"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label" id="genderLabel">Gender</span>
+                  <div class="gender-group" role="group" aria-labelledby="genderLabel">
+                    <label class="gender-option">
+                      <input type="radio" name="gender" value="Male" checked aria-label="Male" />
+                      <span class="gender-label">♂ Male</span>
+                    </label>
+                    <label class="gender-option">
+                      <input type="radio" name="gender" value="Female" aria-label="Female" />
+                      <span class="gender-label">♀ Female</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Activity Level -->
+              <div class="form-group">
+                <label class="form-label" for="activitySelect">Activity Level</label>
+                <select class="form-select" id="activitySelect" name="activity_level" aria-label="Activity level">
+                  <option value="sedentary">🛋️ Sedentary (little/no exercise)</option>
+                  <option value="lightly_active">🚶 Lightly Active (1–3 days/week)</option>
+                  <option value="moderately_active" selected>🏃 Moderately Active (3–5 days/week)</option>
+                  <option value="very_active">⚡ Very Active (6–7 days/week)</option>
+                  <option value="super_active">🔥 Super Active (physical job + training)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn-calculate" id="calculateBtn" aria-label="Calculate health metrics">
+                <span class="btn-calc-spinner" aria-hidden="true"></span>
+                <span class="btn-calc-text">✦ Calculate My Metrics</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Results Panel -->
+          <div class="results-panel" aria-live="polite" aria-label="Health metrics results">
+
+            <!-- Placeholder -->
+            <div class="results-placeholder" id="resultsPlaceholder">
+              <span class="state-icon" aria-hidden="true">📊</span>
+              <div class="state-title">Your Results Appear Here</div>
+              <p class="state-text">
+                Fill in your measurements on the left and hit <strong style="color:var(--accent-primary)">Calculate</strong> to see your personalised health metrics.
+              </p>
+            </div>
+
+            <!-- Results (hidden until calculation) -->
+            <div class="results-content" id="resultsContent">
+
+              <!-- BMI Gauge -->
+              <div class="gauge-card">
+                <div class="gauge-label">Body Mass Index (BMI)</div>
+                <div class="gauge-svg-wrap" aria-hidden="true">
+                  <svg class="gauge-svg" viewBox="0 0 200 110" width="200" height="110">
+                    <path class="gauge-bg-arc"
+                      d="M 20 100 A 80 80 0 0 1 180 100"
+                      stroke-dasharray="252"
+                      stroke-dashoffset="0"
+                    />
+                    <path class="gauge-fill-arc" id="gaugeFill"
+                      d="M 20 100 A 80 80 0 0 1 180 100"
+                      stroke-dasharray="252"
+                      stroke-dashoffset="252"
+                    />
+                    <text class="gauge-value-text" x="100" y="95" text-anchor="middle" id="bmiText">—</text>
+                  </svg>
+                </div>
+                <div class="bmi-category" id="bmiCategory" aria-live="polite">—</div>
+              </div>
+
+              <!-- BMR + TDEE metric cards -->
+              <div class="metric-cards">
+                <div class="metric-card">
+                  <span class="metric-icon" aria-hidden="true">🔥</span>
+                  <div class="metric-value" id="bmrValue" aria-label="Basal Metabolic Rate">—</div>
+                  <div class="metric-label">BMR</div>
+                  <div class="metric-sublabel">kcal/day at rest</div>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-icon" aria-hidden="true">⚡</span>
+                  <div class="metric-value" id="tdeeValue" aria-label="Total Daily Energy Expenditure">—</div>
+                  <div class="metric-label">TDEE</div>
+                  <div class="metric-sublabel">kcal/day active</div>
+                </div>
+              </div>
+
+              <!-- Tip Card -->
+              <div class="tip-card" id="tipCard" role="complementary" aria-label="Health tip">
+                <span class="tip-icon" aria-hidden="true">💡</span>
+                <p class="tip-text" id="tipText">
+                  Your results will appear here once calculated.
+                </p>
+              </div>
+
+              <!-- Dynamic Plan Recommendation Card -->
+              <div class="tip-card" id="recommendationCard" style="display: none; margin-top: 1rem; border-color: var(--accent-primary); background: var(--accent-glow);">
+                <span class="tip-icon" aria-hidden="true">🎯</span>
+                <div style="display:flex; flex-direction:column; gap:0.5rem; width:100%; text-align:left;">
+                  <h4 style="margin:0; font-family:var(--font-display); font-size:0.9rem; font-weight:700; color:var(--text-primary);">AI Tailored Recommendation</h4>
+                  <p class="tip-text" id="recommendationText" style="font-size:0.8rem; line-height:1.5; margin:0; color:var(--text-secondary);">
+                    Based on your BMI, we recommend activating these fitness and diet protocols.
+                  </p>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.4rem;">
+                    <button class="btn-plan" id="recGymBtn" style="padding: 0.35rem 0.5rem; font-size: 0.72rem; margin: 0; text-align: center; border-radius: var(--radius-sm);">
+                      🏋️ Recommended Workouts →
+                    </button>
+                    <button class="btn-plan" id="recDietBtn" style="padding: 0.35rem 0.5rem; font-size: 0.72rem; margin: 0; text-align: center; border-radius: var(--radius-sm);">
+                      🥦 Recommended Diet →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.tabs-wrapper -->
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-text">
+        © 2025 <span>NutriSync</span> — Health & Culinary Ecosystem &nbsp;·&nbsp; Final Year Project
+      </p>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="/kitchen">Smart Kitchen</a>
+        <a href="#bmi">Calculator</a>
+        <a href="#">Privacy</a>
+      </nav>
+    </footer>
+
+  </div><!-- /.page-wrapper -->
+
+  <!-- Interactive Plan Details Modal -->
+  <div class="modal-overlay" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <div class="modal-card plan-details-card" style="max-width: 720px; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(25px) saturate(180%);">
+      <button class="modal-close" id="planModalClose" aria-label="Close details">&times;</button>
+      
+      <!-- Header -->
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;text-align:left;">
+        <span id="planModalEmoji" style="font-size:2.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3));">🏋️</span>
+        <div>
+          <h3 class="modal-title" id="planModalTitle" style="margin:0;font-family:var(--font-display);font-weight:800;font-size:1.4rem;color:var(--text-primary);letter-spacing:-0.01em;">Plan Name</h3>
+          <span class="card-badge" id="planModalTypeBadge" style="position:static;margin-top:0.25rem;display:inline-block;background:var(--accent-glow);border:1px solid var(--border-card);color:var(--accent-primary);font-size:0.72rem;font-weight:700;padding:0.2rem 0.6rem;border-radius:999px;text-transform:uppercase;">Strength</span>
+        </div>
+      </div>
+      
+      <div class="dropdown-divider" style="margin:1rem 0; height: 1px; background: var(--border-subtle);"></div>
+
+      <div class="modal-plan-grid" style="display:grid;grid-template-columns:3fr 2fr;gap:1.5rem;text-align:left;">
+        
+        <!-- Left Side: Schedule / Workout / Meal Breakdown -->
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="plan-section">
+            <h4 id="planMainSectionHeader" style="font-family:var(--font-display);font-size:0.85rem;color:var(--accent-primary);margin-bottom:0.5rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">📅 Routine Schedule</h4>
+            <div id="planMainContentList" style="font-size:0.84rem;color:var(--text-secondary);line-height:1.6;display:flex;flex-direction:column;gap:0.75rem;max-height:350px;overflow-y:auto;padding-right:0.25rem;">
+              <!-- Dynamic content: days with exercises or meals -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Stats & Guidelines -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;border-left:1px solid var(--border-subtle);padding-left:1.25rem;">
+          
+          <!-- Metas -->
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+              <span id="planMetaLabel1">⏱ Duration:</span>
+              <strong id="planMetaVal1" style="color:var(--text-primary)">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+              <span id="planMetaLabel2">📅 Days/Week:</span>
+              <strong id="planMetaVal2" style="color:var(--text-primary)">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+              <span id="planMetaLabel3">🎯 Primary Goal:</span>
+              <strong id="planMetaVal3" style="color:var(--accent-primary)">—</strong>
+            </div>
+          </div>
+          
+          <div class="dropdown-divider" style="margin:0; height: 1px; background: var(--border-subtle);"></div>
+
+          <!-- Guidelines -->
+          <div class="plan-section" style="flex:1;display:flex;flex-direction:column;min-height:120px;">
+            <h4 style="font-family:var(--font-display);font-size:0.85rem;color:var(--accent-primary);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">💡 Key Guidelines</h4>
+            <div style="flex:1;max-height:180px;overflow-y:auto;padding-right:0.25rem;">
+              <ul id="planGuidelinesList" style="list-style:none;font-size:0.8rem;color:var(--text-secondary);line-height:1.6;display:flex;flex-direction:column;gap:0.4rem;padding-left:0;">
+                <!-- Dynamic guidelines -->
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="dropdown-divider" style="margin: 1.2rem 0 1rem; height: 1px; background: var(--border-subtle);"></div>
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn-auth" id="planActivateBtn" style="margin:0;flex:1;">Activate Plan & Save ✦</button>
+        <button class="btn-auth" id="planModalOkBtn" style="margin:0;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-primary);flex:1;">Got it, Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Registration & Login Modal -->
+  <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close form">&times;</button>
+      
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab-btn active" id="tabLoginBtn" role="tab" aria-selected="true" aria-controls="loginForm">Sign In</button>
+        <button class="modal-tab-btn" id="tabRegisterBtn" role="tab" aria-selected="false" aria-controls="registerForm">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form class="modal-form active" id="loginForm" role="tabpanel">
+        <h3 class="modal-title" id="modalTitle">Welcome Back</h3>
+        <p class="modal-subtitle">Log in to personalize your cooking profile and filters</p>
+        
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="Enter your email address" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+        
+        <button type="submit" class="btn-auth">Sign In ✦</button>
+      </form>
+
+      <!-- Register Form -->
+      <form class="modal-form" id="registerForm" role="tabpanel" style="display: none;">
+        <h3 class="modal-title">Create Account</h3>
+        <p class="modal-subtitle">Join NutriSync for custom medical-filtered meals</p>
+        
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" placeholder="Choose a username" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" placeholder="Enter your email address" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" placeholder="Choose a password (min 6 chars)" required minlength="6" />
+        </div>
+
+        <button type="submit" class="btn-auth">Create Account ✦</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI Insights Modal -->
+  <div class="modal-overlay" id="insightsModal" role="dialog" aria-modal="true" aria-labelledby="insightsTitle">
+    <div class="modal-card insights-card" style="max-width: 550px;">
+      <button class="modal-close" id="insightsClose" aria-label="Close insights">&times;</button>
+      <h3 class="modal-title" id="insightsTitle" style="display:flex;align-items:center;gap:0.5rem;color:var(--text-primary);font-family:var(--font-display);font-weight:700;">
+        <span>📊</span> AI Personalized Insights
+      </h3>
+      <p class="modal-subtitle">Real-time health and culinary analytics based on your profile</p>
+      
+      <div class="dropdown-divider" style="margin: 1rem 0;"></div>
+      
+      <div class="insights-body" style="display:flex;flex-direction:column;gap:1.25rem;text-align:left;">
+        <!-- Guest vs User Warning -->
+        <div id="insightsUserAlert" class="tip-card" style="margin:0;background:var(--accent-glow);border-color:var(--border-card);">
+          <span class="tip-icon">💡</span>
+          <p class="tip-text" id="insightsAlertText" style="font-size:0.8rem;"></p>
+        </div>
+
+        <!-- Metabolic metrics -->
+        <div class="insights-section">
+          <h4 style="font-family:var(--font-display);font-size:0.88rem;color:var(--accent-primary);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;">⚡ Metabolic Diagnostics</h4>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;">
+            <div style="background:var(--bg-elevated);padding:0.6rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">BMI</div>
+              <div id="insightsBMI" style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">—</div>
+            </div>
+            <div style="background:var(--bg-elevated);padding:0.6rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">BMR</div>
+              <div id="insightsBMR" style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">—</div>
+            </div>
+            <div style="background:var(--bg-elevated);padding:0.6rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);text-align:center;">
+              <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">TDEE</div>
+              <div id="insightsTDEE" style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Dietary Recommendations -->
+        <div class="insights-section">
+          <h4 style="font-family:var(--font-display);font-size:0.88rem;color:var(--accent-primary);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;">🥗 Personal Macro Targets</h4>
+          <div style="display:flex;flex-direction:column;gap:0.6rem;">
+            <div>
+              <div style="display:flex;justify-content:between;font-size:0.78rem;margin-bottom:0.15rem;">
+                <span style="color:var(--text-secondary)">Protein Target</span>
+                <span id="insightsProteinText" style="margin-left:auto;font-weight:700;color:var(--accent-primary)">—</span>
+              </div>
+              <div style="height:6px;background:var(--bg-elevated);border-radius:3px;overflow:hidden;">
+                <div id="insightsProteinBar" style="height:100%;width:0%;background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));transition:width 0.5s ease;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:between;font-size:0.78rem;margin-bottom:0.15rem;">
+                <span style="color:var(--text-secondary)">Carbohydrates Target</span>
+                <span id="insightsCarbText" style="margin-left:auto;font-weight:700;color:var(--accent-primary)">—</span>
+              </div>
+              <div style="height:6px;background:var(--bg-elevated);border-radius:3px;overflow:hidden;">
+                <div id="insightsCarbBar" style="height:100%;width:0%;background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));transition:width 0.5s ease;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:between;font-size:0.78rem;margin-bottom:0.15rem;">
+                <span style="color:var(--text-secondary)">Fats Target</span>
+                <span id="insightsFatText" style="margin-left:auto;font-weight:700;color:var(--accent-primary)">—</span>
+              </div>
+              <div style="height:6px;background:var(--bg-elevated);border-radius:3px;overflow:hidden;">
+                <div id="insightsFatBar" style="height:100%;width:0%;background:linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));transition:width 0.5s ease;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Coach Bulletins -->
+        <div class="insights-section">
+          <h4 style="font-family:var(--font-display);font-size:0.88rem;color:var(--accent-primary);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.05em;">🔮 AI Clinical Bulletin</h4>
+          <div id="insightsAIBulletin" style="background:var(--bg-elevated);padding:0.75rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">
+            <!-- Dynamic -->
+          </div>
+        </div>
+      </div>
+
+      <div class="dropdown-divider" style="margin: 1.2rem 0 1rem;"></div>
+      <button class="btn-auth" id="insightsOkBtn" style="margin:0;">Great, thanks! ✦</button>
+    </div>
+  </div>
+
+  <!-- AI Assistant Chat Widget -->
+  <div class="ai-widget-container" id="aiWidgetContainer">
+    <button class="ai-fab" id="aiFab" aria-label="Open AI Nutrition Assistant" title="AI Assistant">
+      ✦
+    </button>
+
+    <div class="ai-chat-panel" id="aiChatPanel" role="dialog" aria-labelledby="aiChatTitle">
+      <div class="ai-chat-header">
+        <div class="ai-chat-brand">
+          <div class="ai-chat-title" id="aiChatTitle">
+            <span class="indicator" aria-hidden="true"></span>
+            NutriBot AI Coach
+          </div>
+          <div class="ai-chat-subtitle">Your Personal Dietitian & Chef</div>
+        </div>
+        <button class="ai-chat-close" id="aiChatClose" aria-label="Close Assistant">&times;</button>
+      </div>
+
+      <div class="ai-chat-messages" id="aiChatMessages">
+        <div class="msg-bubble bot">
+          <p>Hello! I am **NutriBot**, your personal AI Nutritionist & Chef! 🥗✨</p>
+          <p>I can help you design recipes, calculate custom macronutrients, and coach you on your fitness journey.</p>
+          <p>What are your health and fitness goals today?</p>
+        </div>
+      </div>
+
+      <div class="ai-chat-input-area">
+        <input type="text" class="ai-chat-input" id="aiChatInput" placeholder="Ask about recipes, macros, calories..." aria-label="Message to AI Coach" autocomplete="off" />
+        <button class="ai-chat-send" id="aiChatSend" aria-label="Send message">✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/js/wellness.js"></script>
+</body>
+</html>
